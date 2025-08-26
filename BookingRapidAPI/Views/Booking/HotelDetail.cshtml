@@ -1,0 +1,132 @@
+﻿@model BookingRapidAPI.Models.HotelDetailViewModel
+@{
+    ViewData["Title"] = "Otel Detayı";
+    Layout = "~/Views/Shared/_UILayout.cshtml";  // kendi layout yoluna göre ayarla
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    .hotel-detail-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        max-width: 780px;
+        margin: 40px auto;
+        overflow: hidden;
+        transition: box-shadow .3s ease;
+    }
+
+        .hotel-detail-card:hover {
+            box-shadow: 0 12px 36px rgba(0,0,0,.14);
+        }
+
+    .hotel-detail-img img {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+        border-bottom: 1px solid #eee;
+        background: #f6f6f6;
+    }
+
+    .hotel-detail-info {
+        padding: 28px;
+    }
+
+        .hotel-detail-info h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2d2d2d;
+        }
+
+    .sub {
+        color: #8a8a8a;
+        margin-bottom: 18px;
+        font-size: 1rem;
+    }
+
+    .price {
+        font-size: 1.5rem;
+        color: #0d6efd;
+        font-weight: 600;
+        margin: 12px 0 18px;
+    }
+
+    .meta {
+        color: #444;
+        margin-bottom: 8px;
+    }
+
+    .actions {
+        margin-top: 6px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #0d6efd;
+        color: #0d6efd;
+        padding: 10px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all .2s ease;
+    }
+
+        .btn-outline:hover {
+            background: #0d6efd;
+            color: #fff;
+            text-decoration: none;
+        }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #6c757d;
+        text-decoration: none;
+        margin-top: 8px;
+    }
+
+        .back-link:hover {
+            color: #343a40;
+            text-decoration: underline;
+        }
+</style>
+
+<div class="hotel-detail-card">
+    <div class="hotel-detail-img">
+        <img src="@Model.CoverImageURL"
+             alt="@Model.HotelName"
+             onerror="this.style.display='none';" />
+    </div>
+
+    <div class="hotel-detail-info">
+        <h2>@(string.IsNullOrWhiteSpace(Model.HotelName) ? "Otel" : Model.HotelName)</h2>
+        <div class="sub"><i class="fa fa-map-marker-alt"></i> @(string.IsNullOrWhiteSpace(Model.City) ? "Bilinmiyor" : Model.City)</div>
+
+        <div class="price"><i class="fa fa-tag"></i> @(string.IsNullOrWhiteSpace(Model.Price) ? "Fiyat bilgisi yok" : Model.Price)</div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Address))
+        {
+            <div class="meta"><i class="fa fa-location-dot"></i> @Model.Address</div>
+        }
+
+        <div class="actions">
+            @if (!string.IsNullOrWhiteSpace(Model.Url))
+            {
+                <a class="btn-outline" href="@Model.Url" target="_blank" rel="noopener">
+                    <i class="fa fa-link"></i> Booking sayfası
+                </a>
+            }
+            <a href="javascript:history.back()" class="back-link">
+                <i class="fa fa-arrow-left"></i> Geri Dön
+            </a>
+        </div>
+    </div>
+</div>

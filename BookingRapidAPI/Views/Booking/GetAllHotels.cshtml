@@ -1,0 +1,159 @@
+﻿@model List<BookingRapidAPI.Models.BookingApiViewModel.Result>
+
+@{
+    ViewData["Title"] = "GetAllHotels";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+
+    // Tarihleri ViewBag'den al (Controller Post'ta set et)
+    var checkinDate = ViewBag.CheckinDate as string;
+    var checkoutDate = ViewBag.CheckoutDate as string;
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    .hotel-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        overflow: hidden;
+        margin-bottom: 30px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .hotel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+    .hotel-img img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+        background: #f3f3f3;
+    }
+
+    .hotel-info {
+        padding: 15px;
+        flex: 1;
+    }
+
+        .hotel-info h4 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .hotel-info .review {
+            font-size: 14px;
+            color: #555;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+    .review-label {
+        font-weight: 600;
+        color: #000;
+    }
+
+    .hotel-actions {
+        padding: 0 15px 15px 15px;
+    }
+
+    .btn-detail {
+        width: 100%;
+    }
+</style>
+
+<div class="our_room py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-12 text-center">
+                <h2 class="mb-2">Tüm Oteller</h2>
+                <p class="text-muted">
+                    @if (!string.IsNullOrEmpty(checkinDate) && !string.IsNullOrEmpty(checkoutDate))
+                    {
+                        @:Seçilen tarihler: @checkinDate → @checkoutDate
+                    }
+                    else
+                    {
+                        @:Listelenen oteller
+                    }
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    var cover = item.photoMainUrl;
+                    if (string.IsNullOrEmpty(cover) && item.photoUrls != null && item.photoUrls.Length > 0)
+                    {
+                        cover = item.photoUrls[0];
+                    }
+
+                    <div class="col-md-4 col-sm-6">
+                        <div class="hotel-card">
+                            <div class="hotel-img">
+                                <img src="@cover" alt="@item.name"
+                                     onerror="this.style.display='none';" />
+                            </div>
+                            <div class="hotel-info">
+                                <h4>@item.name</h4>
+                                <div class="review">
+                                    @if (item.reviewScore > 0)
+                                    {
+                                        <div>
+                                            <span class="review-label">Puan:</span>
+                                            @item.reviewScore
+                                            @if (!string.IsNullOrEmpty(item.reviewScoreWord))
+                                            {
+                                                @($" ({item.reviewScoreWord})")
+                                            }
+                                        </div>
+                                    }
+                                    @if (item.reviewCount > 0)
+                                    {
+                                        <div>
+                                            <span class="review-label">Yorum Sayısı:</span> @item.reviewCount
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="hotel-actions">
+                                <a class="btn btn-primary btn-detail"
+                                   href="@Url.Action("HotelDetail","Booking", new {
+        hotelId = item.id,
+        checkinDate = checkinDate,   // ViewBag’den gelen yyyy-MM-dd
+        checkoutDate = checkoutDate, // ViewBag’den gelen yyyy-MM-dd
+        currency = "EUR",
+        locale = "en-gb",
+   coverImage = item.photoMainUrl // veya CoverImageURL
+   })">
+                                    Detaya Git
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info">Gösterilecek otel bulunamadı.</div>
+                </div>
+            }
+        </div>
+
+        @* İstersen farklı bir sayfaya yönlendiren buton burada kalabilir *@
+        @* <div class="text-center my-4">
+            <a href="/Flights/Index" class="btn btn-primary btn-lg">✈️ Ulaşım</a>
+        </div> *@
+    </div>
+</div>
